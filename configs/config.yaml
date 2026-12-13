@@ -36,6 +36,12 @@ models:
       learning_rate: [0.05, 0.1]
       min_child_samples: [50, 500]
 
+explain:
+  # Random validation rows used for the SHAP summary plot.
+  sample_rows: 20000
+  # How many features to list in the top-features table.
+  top_k: 10
+
 outputs:
   reports_dir: reports
   models_dir: models  # git-ignored
