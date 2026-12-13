@@ -1,5 +1,9 @@
 """Tests for the experiment helpers, on fake data."""
 
+import json
+from dataclasses import replace
+from pathlib import Path
+
 import numpy as np
 import pandas as pd
 import pytest
@@ -17,9 +21,13 @@ from src.data.features import build_features
 from src.data.split import DataSplit, TimeSplitter
 from src.models.baselines import AchRule, LogisticBaseline
 from src.models.experiment import (
+    CHOICE_FILE,
+    MODEL_FILE,
     add_test,
+    choose_warmup,
     fit_and_validate,
-    tune_on_validation,
+    save_model,
+    tune_with_warmup,
     validate,
 )
 from tests.fakes import fake_transactions
@@ -39,6 +47,7 @@ def config() -> Config:
             n_estimators=30,
             early_stopping_rounds=5,
             grid={"num_leaves": [7], "learning_rate": [0.1], "min_child_samples": [20]},
+            warmup_days_options=[0, 1],
         ),
         explain=ExplainConfig(sample_rows=100, top_k=5),
         reports_dir=None,  # type: ignore[arg-type]  # not written in these tests
@@ -82,17 +91,52 @@ def test_test_uses_the_validation_threshold(data: DataSplit, config: Config) -> 
     assert with_test.test.total_cases == data.test["is_laundering"].sum()
 
 
-def test_lightgbm_tuning_never_sees_test(data: DataSplit, config: Config) -> None:
-    # Make test labels nonsense: tuning results must not change at all.
+def test_warmup_choice_never_sees_test(data: DataSplit, config: Config) -> None:
+    # Make test labels nonsense: the warm-up choice must not change at all.
     broken = DataSplit(
         train=data.train,
         validation=data.validation,
         test=data.test.assign(is_laundering=1),
     )
 
-    normal = tune_on_validation(data, config)
-    with_broken_test = tune_on_validation(broken, config)
+    best, summary = choose_warmup(data, config)
+    best_broken, summary_broken = choose_warmup(broken, config)
 
-    pd.testing.assert_frame_equal(normal.trials, with_broken_test.trials)
-    report = validate(normal.best_model, data, config, tune_threshold=True)
+    pd.testing.assert_frame_equal(summary, summary_broken)
+    assert best.days == best_broken.days
+    report = validate(best.tuning.best_model, data, config, tune_threshold=True)
     assert 0 < report.threshold < 1
+
+
+def test_warmup_keeps_the_best_validation_score(
+    data: DataSplit, config: Config
+) -> None:
+    best, summary = choose_warmup(data, config)
+
+    assert summary["warmup_days_dropped"].tolist() == [0, 1]
+    assert best.best_score == summary["best_val_pr_auc"].max()
+    assert summary.loc[summary["chosen"] == "yes", "warmup_days_dropped"].item() == (
+        best.days
+    )
+
+
+def test_warmup_drops_the_first_day_of_train(data: DataSplit, config: Config) -> None:
+    result = tune_with_warmup(data, config, days=1)
+
+    first_day = data.train["timestamp"].min().normalize()
+    expected = (data.train["timestamp"] >= first_day + pd.Timedelta(days=1)).sum()
+    assert result.train_rows == expected < len(data.train)
+
+
+def test_save_model_records_the_warmup(
+    data: DataSplit, config: Config, tmp_path: Path
+) -> None:
+    best, _ = choose_warmup(data, config)
+    local = replace(config, models_dir=tmp_path)
+
+    save_model(best.tuning.best_model, best.days, local)
+
+    assert (tmp_path / MODEL_FILE).exists()
+    assert json.loads((tmp_path / CHOICE_FILE).read_text()) == {
+        "warmup_days": best.days
+    }

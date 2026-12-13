@@ -69,6 +69,7 @@ def test_tuning_tries_every_setting_and_keeps_the_best(parts) -> None:
         n_estimators=50,
         early_stopping_rounds=5,
         grid={"num_leaves": [3, 15], "learning_rate": [0.1], "min_child_samples": [20]},
+        warmup_days_options=[0],
     )
 
     result = tune_lightgbm(*xy(train), *xy(val), config=config, seed=0)
@@ -76,3 +77,10 @@ def test_tuning_tries_every_setting_and_keeps_the_best(parts) -> None:
     assert len(result.trials) == 2
     best_score = pr_auc(xy(val)[1], result.best_model.score(xy(val)[0]))
     assert best_score == pytest.approx(result.trials["val_pr_auc"].max())
+
+
+def test_negative_warmup_is_rejected() -> None:
+    with pytest.raises(ValueError):
+        LightGBMConfig(
+            n_estimators=10, early_stopping_rounds=5, grid={}, warmup_days_options=[-1]
+        )

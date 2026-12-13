@@ -41,7 +41,7 @@ def test_report_has_every_model_and_part(tmp_path: Path) -> None:
     trials = pd.DataFrame({"num_leaves": [31], "val_pr_auc": [0.123456]})
     path = tmp_path / "reports" / "results.md"
 
-    write_results(path, reports, trials, notes=["a note"])
+    write_results(path, reports, {"Tuning": trials}, notes=["a note"])
 
     text = path.read_text()
     assert "| Rule | validation |" in text
@@ -49,11 +49,12 @@ def test_report_has_every_model_and_part(tmp_path: Path) -> None:
     assert "7 / 50" in text
     assert "0.1235" in text  # trials rounded to 4 places
     assert "- a note" in text
+    assert "## Tuning" in text
 
 
 def test_missing_test_result_is_skipped(tmp_path: Path) -> None:
     path = tmp_path / "results.md"
 
-    write_results(path, [ModelReport("Rule", 0.5, result(0.01))], pd.DataFrame(), [])
+    write_results(path, [ModelReport("Rule", 0.5, result(0.01))], {}, [])
 
     assert "| Rule | test |" not in path.read_text()

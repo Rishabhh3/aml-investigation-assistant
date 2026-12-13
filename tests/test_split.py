@@ -4,7 +4,7 @@ import pandas as pd
 import pytest
 
 from src.config import SplitConfig
-from src.data.split import TimeSplitter, drop_after
+from src.data.split import TimeSplitter, drop_after, drop_warmup
 
 LAST_DAY = pd.Timestamp("2022-09-10")
 
@@ -64,3 +64,14 @@ def test_same_time_rows_stay_together() -> None:
 def test_bad_shares_are_rejected(shares: tuple[float, float, float]) -> None:
     with pytest.raises(ValueError):
         SplitConfig(*shares)
+
+
+def test_drop_warmup_removes_whole_first_days(transactions: pd.DataFrame) -> None:
+    result = drop_warmup(transactions, days=1)
+
+    assert result["timestamp"].min() >= pd.Timestamp("2022-09-02")
+    assert len(result) == (transactions["timestamp"] >= "2022-09-02").sum()
+
+
+def test_drop_warmup_zero_days_keeps_everything(transactions: pd.DataFrame) -> None:
+    assert len(drop_warmup(transactions, days=0)) == len(transactions)
