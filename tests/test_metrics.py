@@ -5,6 +5,7 @@ import pandas as pd
 import pytest
 
 from src.models.metrics import (
+    best_f1_threshold,
     caught_in_top_n_per_day,
     evaluate,
     pr_auc,
@@ -102,3 +103,14 @@ def test_evaluate_collects_everything() -> None:
     assert result.caught_in_top_n == 1
     assert result.top_n_recall == 0.25
     assert result.as_dict()["top_n"] == 1
+
+
+def test_best_f1_threshold_separates_clean_scores() -> None:
+    y_true = np.array([0, 0, 0, 1, 1])
+    scores = np.array([0.1, 0.2, 0.3, 0.7, 0.8])
+
+    threshold = best_f1_threshold(y_true, scores)
+
+    _, _, f1 = threshold_metrics(y_true, scores, threshold)
+    assert f1 == 1.0
+    assert threshold == 0.7

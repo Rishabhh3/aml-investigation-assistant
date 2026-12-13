@@ -5,12 +5,15 @@ import pandas as pd
 import pytest
 
 from src.data.features import (
+    FEATURE_COLUMNS,
     HISTORY_FEATURES,
     ROW_FEATURES,
     HistoryFeatureBuilder,
     RowFeatureBuilder,
     add_account_ids,
+    build_features,
 )
+from tests.fakes import fake_transactions
 
 
 @pytest.fixture
@@ -255,3 +258,13 @@ def test_row_order_does_not_matter() -> None:
     reordered = builder.build(shuffled)[HISTORY_FEATURES].loc[df.index]
 
     pd.testing.assert_frame_equal(reordered, in_order)
+
+
+def test_build_features_sorts_by_time_and_adds_everything() -> None:
+    df = fake_transactions(300, seed=0).sample(frac=1, random_state=0)
+
+    result = build_features(df, round_amount_unit=100, window_hours=24)
+
+    assert result["timestamp"].is_monotonic_increasing
+    assert set(FEATURE_COLUMNS) <= set(result.columns)
+    assert len(result) == len(df)
