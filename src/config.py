@@ -55,6 +55,14 @@ class EvaluationConfig:
 
 
 @dataclass(frozen=True)
+class LogisticRegressionConfig:
+    """Settings for the Logistic Regression baseline."""
+
+    c: float
+    max_iter: int
+
+
+@dataclass(frozen=True)
 class Config:
     """All project settings."""
 
@@ -63,6 +71,7 @@ class Config:
     split: SplitConfig
     features: FeatureConfig
     evaluation: EvaluationConfig
+    logistic_regression: LogisticRegressionConfig
     random_seed: int
 
 
@@ -77,5 +86,8 @@ def load_config(path: Path = DEFAULT_CONFIG_PATH) -> Config:
         split=SplitConfig(**raw["split"]),
         features=FeatureConfig(**raw["features"]),
         evaluation=EvaluationConfig(**raw["evaluation"]),
+        logistic_regression=LogisticRegressionConfig(
+            **raw["models"]["logistic_regression"]
+        ),
         random_seed=raw["random_seed"],
     )

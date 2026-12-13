@@ -10,7 +10,11 @@ from dataclasses import asdict, dataclass
 
 import numpy as np
 import pandas as pd
-from sklearn.metrics import average_precision_score, precision_recall_fscore_support
+from sklearn.metrics import (
+    average_precision_score,
+    precision_recall_curve,
+    precision_recall_fscore_support,
+)
 
 
 @dataclass(frozen=True)
@@ -47,6 +51,23 @@ def threshold_metrics(
         y_true, y_pred, average="binary", zero_division=0
     )
     return float(precision), float(recall), float(f1)
+
+
+def best_f1_threshold(y_true: np.ndarray, scores: np.ndarray) -> float:
+    """Return the score threshold with the highest F1.
+
+    Use this on VALIDATION data only, then apply the threshold unchanged to test.
+    """
+    precision, recall, thresholds = precision_recall_curve(y_true, scores)
+    # The last precision/recall pair has no threshold, so drop it.
+    precision, recall = precision[:-1], recall[:-1]
+    f1 = np.divide(
+        2 * precision * recall,
+        precision + recall,
+        out=np.zeros_like(precision),
+        where=(precision + recall) > 0,
+    )
+    return float(thresholds[np.argmax(f1)])
 
 
 def pr_auc(y_true: np.ndarray, scores: np.ndarray) -> float:

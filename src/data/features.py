@@ -30,6 +30,8 @@ HISTORY_FEATURES = [
     "receiver_fan_in",
 ]
 
+FEATURE_COLUMNS = ROW_FEATURES + HISTORY_FEATURES
+
 SECONDS_PER_HOUR = 3600
 
 # Saturday is 5 and Sunday is 6 in pandas' day_of_week.
@@ -73,6 +75,19 @@ class RowFeatureBuilder:
         remainder = np.mod(amount, self.round_amount_unit)
         is_round = (amount > 0) & np.isclose(remainder, 0)
         return pd.Series(is_round, index=amount.index).astype("int8")
+
+
+def build_features(
+    df: pd.DataFrame, round_amount_unit: float, window_hours: float
+) -> pd.DataFrame:
+    """Sort by time and add every feature in ``FEATURE_COLUMNS``.
+
+    Run this on the full cleaned data BEFORE splitting, so a validation row
+    can still see its account's history from the end of the train period.
+    """
+    ordered = df.sort_values("timestamp", kind="stable").reset_index(drop=True)
+    with_rows = RowFeatureBuilder(round_amount_unit).build(ordered)
+    return HistoryFeatureBuilder(window_hours).build(with_rows)
 
 
 def to_seconds(timestamps: pd.Series) -> np.ndarray:
