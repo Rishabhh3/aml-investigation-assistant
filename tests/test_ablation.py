@@ -38,6 +38,11 @@ def test_scores_are_valid(table: pd.DataFrame) -> None:
     assert table["best_val_pr_auc"].between(0, 1).all()
 
 
+def test_whole_number_settings_stay_whole(table: pd.DataFrame) -> None:
+    for column in ["num_leaves", "min_child_samples", "trees"]:
+        assert pd.api.types.is_integer_dtype(table[column])
+
+
 def test_report_states_the_drop(table: pd.DataFrame, tmp_path: Path) -> None:
     path = tmp_path / "ablation.md"
 

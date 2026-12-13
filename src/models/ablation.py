@@ -52,10 +52,12 @@ def run_ablation(
                 "features": name,
                 "count": len(columns),
                 "best_val_pr_auc": best["val_pr_auc"],
-                "num_leaves": best["num_leaves"],
+                # A row of mixed numbers comes back as floats, so whole numbers
+                # are turned back into int (31, not 31.0).
+                "num_leaves": int(best["num_leaves"]),
                 "learning_rate": best["learning_rate"],
-                "min_child_samples": best["min_child_samples"],
-                "trees": best["trees"],
+                "min_child_samples": int(best["min_child_samples"]),
+                "trees": int(best["trees"]),
             }
         )
     return pd.DataFrame(rows)
