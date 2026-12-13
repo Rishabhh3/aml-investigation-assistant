@@ -1,0 +1,12 @@
+data:
+  transactions_path: data/raw/HI-Small_Trans.csv
+  # HI-Small has a laundering-heavy tail after 10 Sept (see EDA). We drop it.
+  last_day: "2022-09-10"
+
+# Shares of rows, oldest first. Must add up to 1.
+split:
+  train: 0.6
+  validation: 0.2
+  test: 0.2
+
+random_seed: 42
