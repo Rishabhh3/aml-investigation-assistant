@@ -31,10 +31,13 @@ class FeatureConfig:
     """Settings for building features."""
 
     round_amount_unit: float
+    history_window_hours: float
 
     def __post_init__(self) -> None:
         if self.round_amount_unit <= 0:
             raise ValueError("round_amount_unit must be above zero.")
+        if self.history_window_hours <= 0:
+            raise ValueError("history_window_hours must be above zero.")
 
 
 @dataclass(frozen=True)

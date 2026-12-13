@@ -12,5 +12,7 @@ split:
 features:
   # An amount is "round" if it is a whole multiple of this unit (e.g. 1000.00).
   round_amount_unit: 100
+  # History features look back this many hours (current row excluded).
+  history_window_hours: 24
 
 random_seed: 42
