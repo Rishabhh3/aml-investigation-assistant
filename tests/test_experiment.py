@@ -7,6 +7,7 @@ import pytest
 from src.config import (
     Config,
     EvaluationConfig,
+    ExplainConfig,
     FeatureConfig,
     LightGBMConfig,
     LogisticRegressionConfig,
@@ -39,6 +40,7 @@ def config() -> Config:
             early_stopping_rounds=5,
             grid={"num_leaves": [7], "learning_rate": [0.1], "min_child_samples": [20]},
         ),
+        explain=ExplainConfig(sample_rows=100, top_k=5),
         reports_dir=None,  # type: ignore[arg-type]  # not written in these tests
         models_dir=None,  # type: ignore[arg-type]
         random_seed=0,
