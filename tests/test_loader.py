@@ -15,6 +15,7 @@ Timestamp,From Bank,Account,To Bank,Account,Amount Received,Receiving Currency,A
 2022/09/02 14:05,00070,100428660,01120,8001A3A40,1250.00,Euro,1365.50,US Dollar,Wire,1
 """
 
+
 # Arrange
 @pytest.fixture
 def sample_file(tmp_path: Path) -> Path:

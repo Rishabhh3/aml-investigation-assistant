@@ -16,10 +16,12 @@ def transactions() -> pd.DataFrame:
     df = pd.DataFrame({"timestamp": times, "is_laundering": 0})
     return df.sample(frac=1, random_state=0).reset_index(drop=True)
 
+
 def test_drop_after_removes_late_rows(transactions: pd.DataFrame) -> None:
     result = drop_after(transactions, LAST_DAY)
 
     assert result["timestamp"].max() < pd.Timestamp("2022-09-11")
+
 
 def test_drop_after_keeps_the_whole_last_day() -> None:
     df = pd.DataFrame({"timestamp": pd.to_datetime(["2022-09-10 23:59"])})
