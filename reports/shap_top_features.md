@@ -7,13 +7,13 @@
 
 | rank | feature | mean_abs_shap_sample | mean_shap_laundering |
 |---|---|---|---|
-| 1 | sender_fan_out | 0.6498 | 0.4256 |
-| 2 | payment_format | 0.4853 | 3.3999 |
-| 3 | sender_hours_since_last | 0.3095 | 2.0131 |
-| 4 | sender_payment_count | 0.2158 | 0.0943 |
-| 5 | log_amount | 0.2145 | 0.9491 |
-| 6 | payment_currency | 0.1368 | 0.3686 |
-| 7 | receiver_payment_count | 0.0734 | 0.0615 |
-| 8 | hour | 0.0591 | 0.1165 |
-| 9 | is_self_transfer | 0.0492 | 0.2372 |
-| 10 | is_weekend | 0.0432 | -0.0271 |
+| 1 | payment_format | 1.0627 | 4.4159 |
+| 2 | log_amount | 0.9987 | 1.8611 |
+| 3 | sender_payment_count | 0.8088 | 0.8642 |
+| 4 | payment_currency | 0.6992 | 0.5108 |
+| 5 | sender_fan_out | 0.6512 | 0.1208 |
+| 6 | hour | 0.5822 | 0.2878 |
+| 7 | receiver_payment_count | 0.5728 | 0.1757 |
+| 8 | sender_hours_since_last | 0.4957 | 1.5954 |
+| 9 | receiver_fan_in | 0.1707 | 0.1548 |
+| 10 | is_self_transfer | 0.1666 | 0.2375 |
