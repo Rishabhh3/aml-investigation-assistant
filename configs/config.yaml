@@ -26,5 +26,18 @@ models:
     # Inverse regularisation strength (smaller = simpler model).
     c: 1.0
     max_iter: 1000
+  lightgbm:
+    # Upper limit on trees; early stopping on validation PR-AUC picks the number.
+    n_estimators: 2000
+    early_stopping_rounds: 50
+    # Every combination is tried; the best validation PR-AUC wins.
+    grid:
+      num_leaves: [31, 127]
+      learning_rate: [0.05, 0.1]
+      min_child_samples: [50, 500]
+
+outputs:
+  reports_dir: reports
+  models_dir: models  # git-ignored
 
 random_seed: 42

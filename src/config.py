@@ -63,6 +63,15 @@ class LogisticRegressionConfig:
 
 
 @dataclass(frozen=True)
+class LightGBMConfig:
+    """Settings for LightGBM and its tuning grid."""
+
+    n_estimators: int
+    early_stopping_rounds: int
+    grid: dict[str, list]
+
+
+@dataclass(frozen=True)
 class Config:
     """All project settings."""
 
@@ -72,6 +81,9 @@ class Config:
     features: FeatureConfig
     evaluation: EvaluationConfig
     logistic_regression: LogisticRegressionConfig
+    lightgbm: LightGBMConfig
+    reports_dir: Path
+    models_dir: Path
     random_seed: int
 
 
@@ -89,5 +101,8 @@ def load_config(path: Path = DEFAULT_CONFIG_PATH) -> Config:
         logistic_regression=LogisticRegressionConfig(
             **raw["models"]["logistic_regression"]
         ),
+        lightgbm=LightGBMConfig(**raw["models"]["lightgbm"]),
+        reports_dir=PROJECT_ROOT / raw["outputs"]["reports_dir"],
+        models_dir=PROJECT_ROOT / raw["outputs"]["models_dir"],
         random_seed=raw["random_seed"],
     )

@@ -6,6 +6,7 @@
 /docs_rules/*.pdf
 kaggle.json
 mlruns/
+/models/
 
 # Python
 .venv/
