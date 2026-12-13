@@ -69,6 +69,11 @@ class LightGBMConfig:
     n_estimators: int
     early_stopping_rounds: int
     grid: dict[str, list]
+    warmup_days_options: list[int]
+
+    def __post_init__(self) -> None:
+        if any(days < 0 for days in self.warmup_days_options):
+            raise ValueError("warmup_days_options cannot be negative.")
 
 
 @dataclass(frozen=True)

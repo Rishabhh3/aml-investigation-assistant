@@ -13,6 +13,16 @@ def drop_after(df: pd.DataFrame, last_day: pd.Timestamp) -> pd.DataFrame:
     return df[df["timestamp"] < end].reset_index(drop=True)
 
 
+def drop_warmup(df: pd.DataFrame, days: int) -> pd.DataFrame:
+    """Remove the first ``days`` days of rows, counted from the earliest row.
+
+    Used on train only: early rows have little history behind them, so their
+    history features look unlike those of later days.
+    """
+    start = df["timestamp"].min().normalize()
+    return df[df["timestamp"] >= start + pd.Timedelta(days=days)].reset_index(drop=True)
+
+
 @dataclass(frozen=True)
 class DataSplit:
     """The three parts of a time-based split."""

@@ -56,18 +56,20 @@ def results_frame(reports: list[ModelReport]) -> pd.DataFrame:
 
 
 def write_results(
-    path: Path, reports: list[ModelReport], trials: pd.DataFrame, notes: list[str]
+    path: Path,
+    reports: list[ModelReport],
+    tables: dict[str, pd.DataFrame],
+    notes: list[str],
 ) -> None:
-    """Write the results table, the LightGBM tuning trials and notes to ``path``."""
+    """Write notes, the results table, then each extra table under its title."""
     path.parent.mkdir(parents=True, exist_ok=True)
-    text = "\n\n".join(
-        [
-            "# Stage 1 results",
-            "\n".join(f"- {note}" for note in notes),
-            "## Results",
-            markdown_table(results_frame(reports)),
-            "## LightGBM tuning (validation PR-AUC)",
-            markdown_table(trials.round(4)),
-        ]
-    )
+    parts = [
+        "# Stage 1 results",
+        "\n".join(f"- {note}" for note in notes),
+        "## Results",
+        markdown_table(results_frame(reports)),
+    ]
+    for title, table in tables.items():
+        parts += [f"## {title}", markdown_table(table.round(4))]
+    text = "\n\n".join(parts)
     path.write_text(text + "\n", encoding="utf-8")

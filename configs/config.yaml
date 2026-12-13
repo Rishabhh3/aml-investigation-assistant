@@ -30,6 +30,10 @@ models:
     # Upper limit on trees; early stopping on validation PR-AUC picks the number.
     n_estimators: 2000
     early_stopping_rounds: 50
+    # Days dropped from the START of train before fitting LightGBM (features are
+    # still built on all data). History features are weak on 1 Sept: 38% of its
+    # rows have no earlier payment. Each option is tuned; best validation PR-AUC wins.
+    warmup_days_options: [0, 1]
     # Every combination is tried; the best validation PR-AUC wins.
     grid:
       num_leaves: [31, 127]
