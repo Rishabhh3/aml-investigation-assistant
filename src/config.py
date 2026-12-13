@@ -41,6 +41,20 @@ class FeatureConfig:
 
 
 @dataclass(frozen=True)
+class EvaluationConfig:
+    """Settings for scoring models."""
+
+    top_n_alerts_per_day: int
+    decision_threshold: float
+
+    def __post_init__(self) -> None:
+        if self.top_n_alerts_per_day <= 0:
+            raise ValueError("top_n_alerts_per_day must be above zero.")
+        if not 0 < self.decision_threshold < 1:
+            raise ValueError("decision_threshold must be between 0 and 1.")
+
+
+@dataclass(frozen=True)
 class Config:
     """All project settings."""
 
@@ -48,6 +62,7 @@ class Config:
     last_day: pd.Timestamp
     split: SplitConfig
     features: FeatureConfig
+    evaluation: EvaluationConfig
     random_seed: int
 
 
@@ -61,5 +76,6 @@ def load_config(path: Path = DEFAULT_CONFIG_PATH) -> Config:
         last_day=pd.Timestamp(raw["data"]["last_day"]),
         split=SplitConfig(**raw["split"]),
         features=FeatureConfig(**raw["features"]),
+        evaluation=EvaluationConfig(**raw["evaluation"]),
         random_seed=raw["random_seed"],
     )

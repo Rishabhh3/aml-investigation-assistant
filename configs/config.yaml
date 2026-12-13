@@ -15,4 +15,10 @@ features:
   # History features look back this many hours (current row excluded).
   history_window_hours: 24
 
+evaluation:
+  # Alerts an investigation team can review per day; we count cases caught in them.
+  top_n_alerts_per_day: 100
+  # Score at or above this is a "flag" for precision, recall and F1.
+  decision_threshold: 0.5
+
 random_seed: 42
