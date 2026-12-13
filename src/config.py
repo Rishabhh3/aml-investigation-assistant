@@ -9,6 +9,7 @@ import yaml
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_CONFIG_PATH = PROJECT_ROOT / "configs" / "config.yaml"
 
+
 @dataclass(frozen=True)
 class SplitConfig:
     """Share of rows (oldest first) for each part of the split."""
@@ -26,12 +27,24 @@ class SplitConfig:
 
 
 @dataclass(frozen=True)
+class FeatureConfig:
+    """Settings for building features."""
+
+    round_amount_unit: float
+
+    def __post_init__(self) -> None:
+        if self.round_amount_unit <= 0:
+            raise ValueError("round_amount_unit must be above zero.")
+
+
+@dataclass(frozen=True)
 class Config:
     """All project settings."""
 
     transactions_path: Path
     last_day: pd.Timestamp
     split: SplitConfig
+    features: FeatureConfig
     random_seed: int
 
 
@@ -44,5 +57,6 @@ def load_config(path: Path = DEFAULT_CONFIG_PATH) -> Config:
         transactions_path=PROJECT_ROOT / raw["data"]["transactions_path"],
         last_day=pd.Timestamp(raw["data"]["last_day"]),
         split=SplitConfig(**raw["split"]),
+        features=FeatureConfig(**raw["features"]),
         random_seed=raw["random_seed"],
     )

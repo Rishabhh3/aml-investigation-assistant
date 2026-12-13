@@ -9,4 +9,8 @@ split:
   validation: 0.2
   test: 0.2
 
+features:
+  # An amount is "round" if it is a whole multiple of this unit (e.g. 1000.00).
+  round_amount_unit: 100
+
 random_seed: 42
